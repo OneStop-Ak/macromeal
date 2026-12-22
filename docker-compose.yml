@@ -1,0 +1,54 @@
+# Day-to-day local development is:   docker compose up -d db
+# and run the API from your IDE. Faster feedback than rebuilding an image.
+#
+# To bring the whole stack up the way it will run on the VPS:
+#   docker compose --profile full up --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: macromeal-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-macromeal}
+      POSTGRES_USER: ${DB_USER:-macromeal}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-macromeal_dev}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-macromeal} -d ${DB_NAME:-macromeal}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    profiles: ["full"]
+    build:
+      context: ./backend
+    container_name: macromeal-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME:-macromeal}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-macromeal}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-macromeal_dev}
+      TZ: Asia/Kolkata
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  web:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+    container_name: macromeal-web
+    depends_on: [api]
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  db_data:
