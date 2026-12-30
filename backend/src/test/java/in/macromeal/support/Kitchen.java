@@ -47,5 +47,28 @@ public abstract class Kitchen extends IntegrationTest {
         return new Dish(verify(admin, id), slug, ingredientId, admin);
     }
 
+    /** On the public menu: one 200 g serving, made from 100 g raw. */
+    protected Dish publish(long pricePaise) {
+        var dish = verifiedRecipe(true);
+        put("/api/admin/menu/" + dish.recipeId(), dish.admin(), Map.of("pricePaise", pricePaise,
+                "veg", true, "available", true, "published", true, "sortOrder", 1));
+        return dish;
+    }
+
+    protected long menuItemId(Dish dish) {
+        return get("/api/menu/" + dish.slug(), null).get("id").asLong();
+    }
+
+    /** A 100 g bowl option at 100 kcal per portion. */
+    protected long option(String group, long pricePaise) {
+        var dish = verifiedRecipe(false);
+        put("/api/admin/flex/" + dish.recipeId(), dish.admin(), Map.of("group", group, "portionG", 100,
+                "pricePaise", pricePaise, "maxPortions", 2, "veg", true, "available", true));
+        for (var o : get("/api/flex/options", null)) {
+            if (o.get("recipeId").asLong() == dish.recipeId()) return o.get("id").asLong();
+        }
+        throw new AssertionError("option missing");
+    }
+
     protected record Dish(long recipeId, String slug, long ingredientId, long admin) {}
 }

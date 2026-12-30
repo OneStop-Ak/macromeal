@@ -23,5 +23,5 @@ public interface NutritionApi {
      */
     record RecipeFacts(long id, String slug, String name, boolean menuItem, Tier tier, BigDecimal servingG,
                        Map<String, BigDecimal> perServing, Map<String, BigDecimal> per100g,
-                       String inputHash, boolean verified, boolean publishable) {}
+                       String inputHash, boolean verified, boolean publishable, NutritionCard card) {}
 }
