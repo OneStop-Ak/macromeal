@@ -19,6 +19,8 @@ spring:
     properties:
       hibernate:
         jdbc.time_zone: Asia/Kolkata
+        # Loads collections for many rows in one query instead of one query each.
+        default_batch_fetch_size: 100
 
   flyway:
     enabled: true
