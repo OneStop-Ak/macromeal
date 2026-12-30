@@ -63,6 +63,21 @@ macromeal:
     # PLACEHOLDER. "log" writes the OTP to the application log. Add an SmsSender
     # for your provider and select it here; the prod profile rejects "log".
     provider: ${SMS_PROVIDER:log}
+  payment:
+    # PLACEHOLDER. "fake" needs no account: a development endpoint marks payments
+    # as paid. Set "razorpay" and the three keys below for the real gateway.
+    provider: ${PAYMENT_PROVIDER:fake}
+    razorpay:
+      base-url: https://api.razorpay.com
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  ordering:
+    # 500 = 5%. PLACEHOLDER: confirm the rate and input-credit position with your accountant.
+    gst-basis-points: ${GST_BASIS_POINTS:500}
+    unpaid-order-expiry: 30m
+  jobs:
+    enabled: true
 
 logging:
   level:
