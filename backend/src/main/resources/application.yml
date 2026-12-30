@@ -76,6 +76,11 @@ macromeal:
     # 500 = 5%. PLACEHOLDER: confirm the rate and input-credit position with your accountant.
     gst-basis-points: ${GST_BASIS_POINTS:500}
     unpaid-order-expiry: 30m
+  goals:
+    # Personal intake targets edge toward dietary advice, so this stays off until
+    # the nutritionist has signed off the formula and its bounds (GoalCalculator).
+    enabled: ${GOALS_ENABLED:false}
+    signed-off-by: ${GOALS_SIGNED_OFF_BY:}
   jobs:
     enabled: true
 
