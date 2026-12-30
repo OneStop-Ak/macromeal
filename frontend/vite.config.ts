@@ -9,6 +9,15 @@ export default defineConfig({
     // A gym basement is exactly where someone wants to check a macro.
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        navigateFallbackDenylist: [/^\/api\//],
+        // Only the public menu is kept for offline use, never account data.
+        runtimeCaching: [{
+          urlPattern: ({ url }) => url.pathname.startsWith('/api/menu'),
+          handler: 'NetworkFirst',
+          options: { cacheName: 'menu', networkTimeoutSeconds: 4, expiration: { maxAgeSeconds: 7 * 24 * 60 * 60 } },
+        }],
+      },
       manifest: {
         name: 'MacroMeal',
         short_name: 'MacroMeal',
