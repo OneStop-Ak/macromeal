@@ -48,16 +48,23 @@ class ModuleBoundaryTest {
                     .namingSlices("$1")
                     .should().beFreeOfCycles();
 
-    /** Within a module, dependencies point inward: api → service → domain. */
+    /**
+     * Within a module, dependencies point inward: web -> service -> repository.
+     * {@code api} is the module's published contract (interfaces, records and
+     * events). Services implement it, and other modules' services call it.
+     */
     @ArchTest
     static final ArchRule layers_point_inward =
             layeredArchitecture().consideringOnlyDependenciesInLayers()
+                    .withOptionalLayers(true)
+                    .layer("Web").definedBy("in.macromeal..web..")
                     .layer("Api").definedBy("in.macromeal..api..")
                     .layer("Service").definedBy("in.macromeal..service..")
                     .layer("Repository").definedBy("in.macromeal..repository..")
                     .layer("Domain").definedBy("in.macromeal..domain..")
-                    .whereLayer("Api").mayNotBeAccessedByAnyLayer()
-                    .whereLayer("Service").mayOnlyBeAccessedByLayers("Api")
+                    .whereLayer("Web").mayNotBeAccessedByAnyLayer()
+                    .whereLayer("Api").mayOnlyBeAccessedByLayers("Web", "Service")
+                    .whereLayer("Service").mayOnlyBeAccessedByLayers("Web")
                     .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service");
 
     /**

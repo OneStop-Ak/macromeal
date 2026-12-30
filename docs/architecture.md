@@ -156,6 +156,17 @@ becomes a real constraint, not a theoretical one.
 
 ---
 
+## ADR-009 — Controllers live in `web`, contracts live in `api`
+
+**Decision.** Each module's REST controllers sit in `web`. `api` holds only what
+other modules may use: interfaces, records and events. Services implement those
+interfaces.
+
+**Why.** The original layer rule put controllers in `api` and let nothing depend
+on it, which also banned the cross-module calls `api` exists for.
+
+---
+
 ## Deliberately absent
 
 Kept out until there is evidence of need, so the list is also a record of what
