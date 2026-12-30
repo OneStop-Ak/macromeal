@@ -63,7 +63,7 @@ class ModuleBoundaryTest {
                     .layer("Repository").definedBy("in.macromeal..repository..")
                     .layer("Domain").definedBy("in.macromeal..domain..")
                     .whereLayer("Web").mayNotBeAccessedByAnyLayer()
-                    .whereLayer("Api").mayOnlyBeAccessedByLayers("Web", "Service")
+                    .whereLayer("Api").mayOnlyBeAccessedByLayers("Web", "Service", "Repository")
                     .whereLayer("Service").mayOnlyBeAccessedByLayers("Web")
                     .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service");
 

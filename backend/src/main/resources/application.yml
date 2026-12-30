@@ -43,9 +43,24 @@ macromeal:
   nutrition:
     # Refuse to mark a recipe VERIFIED while any ingredient it depends on is
     # source=ESTIMATE, or any RDA figure is still PLACEHOLDER_VERIFY.
-    block-publication-on-unverified-sources: true
+    block-publication-on-unverified-sources: ${BLOCK_UNVERIFIED_SOURCES:true}
     # Printed on every nutrition card, as the labelling rules require.
     tolerance-disclosure: "Values are calculated from ingredient composition and may vary by ±10%."
+  identity:
+    # PLACEHOLDER. Development only; the prod profile has no default and will
+    # not start without a real secret of at least 32 bytes.
+    jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret}
+    token-ttl: 7d
+    otp-ttl: 5m
+    otp-max-attempts: 5
+    otp-max-per-window: 3
+    otp-window: 15m
+    # The first login from this number (+91XXXXXXXXXX) becomes ADMIN.
+    bootstrap-admin-phone: ${BOOTSTRAP_ADMIN_PHONE:}
+  sms:
+    # PLACEHOLDER. "log" writes the OTP to the application log. Add an SmsSender
+    # for your provider and select it here; the prod profile rejects "log".
+    provider: ${SMS_PROVIDER:log}
 
 logging:
   level:
