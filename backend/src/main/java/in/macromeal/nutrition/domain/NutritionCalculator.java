@@ -6,8 +6,13 @@ import in.macromeal.nutrition.domain.ResolvedRecipe.IngredientPart;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * The nutrition engine. Pure domain logic — no Spring, no JPA, no clock.
@@ -92,17 +97,26 @@ public final class NutritionCalculator {
     private String inputFingerprint(ResolvedRecipe recipe) {
         var sb = new StringBuilder();
         appendFingerprint(recipe, sb, 0);
-        return Integer.toHexString(sb.toString().hashCode());
+        try {
+            // Orders keep this as the recipe version the customer saw, so a
+            // 32-bit hash with its easy collisions is not enough.
+            var digest = MessageDigest.getInstance("SHA-256")
+                    .digest(sb.toString().getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private void appendFingerprint(ResolvedRecipe recipe, StringBuilder sb, int depth) {
         if (depth > MAX_DEPTH) return;
-        sb.append('r').append(recipe.id()).append(':').append(recipe.yieldG());
+        sb.append('r').append(recipe.id()).append(':').append(recipe.yieldG())
+          .append('/').append(recipe.servingG().map(BigDecimal::toPlainString).orElse("-"));
         for (var part : recipe.parts()) {
             switch (part) {
                 case IngredientPart i -> sb.append("|i")
                         .append(i.ingredientId()).append('=').append(i.rawGrams())
-                        .append('@').append(i.per100gRaw().byCode().hashCode());
+                        .append('@').append(new TreeMap<>(i.per100gRaw().byCode()));
                 case ComponentPart c -> {
                     sb.append("|c").append(c.quantityG());
                     appendFingerprint(c.recipe(), sb, depth + 1);

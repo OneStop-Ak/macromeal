@@ -1,0 +1,21 @@
+# Production overrides. Every value without a default must come from the
+# environment, so a missing secret stops the app at startup.
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+macromeal:
+  identity:
+    jwt-secret: ${JWT_SECRET}
+  sms:
+    provider: ${SMS_PROVIDER}
+  payment:
+    provider: razorpay
+    razorpay:
+      key-id: ${RAZORPAY_KEY_ID}
+      key-secret: ${RAZORPAY_KEY_SECRET}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET}
+logging:
+  level:
+    in.macromeal: INFO
